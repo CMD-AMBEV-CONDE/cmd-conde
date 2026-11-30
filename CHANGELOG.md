@@ -1,6 +1,9 @@
 # Versionamento — CMD Conde App
 
-Versão atual: **v3.141.3** — Liga CMD: meta de Volume de RGB de nov/26 −10%.
+Versão atual: **v3.141.4** — Liga CMD nov/26: −10% na Distribuição de RGB (Volume de RGB volta ao original).
+
+## v3.141.4 — Liga CMD: o −10% é na Distribuição de RGB
+- Corrige a v3.141.3: o corte de 10% em nov/26 era na **Distribuição de RGB**, não no Volume. **Volume de RGB volta ao valor original** (÷ 0,9, exato: 280 · 543 · 169 · 127 · 128 · 131 · 114 · 104 · 91 · 102) e a **Distribuição de RGB cai 10%** em todos os setores (ex.: 101 279 → 251,1 · operação 2.683 → 2.414,7). Só a Liga; aplicado uma vez.
 
 ## v3.141.3 — Liga CMD: Volume de RGB −10% (nov/26)
 - Meta de **Volume de RGB** da **Liga CMD** em nov/26 reduzida em **10% para todos os setores** (sobre o valor gravado, arredondado em 1 casa). Só a Liga — RV, Metas fora da RV e Bateu, Levou não mudam.

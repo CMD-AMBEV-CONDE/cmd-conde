@@ -80,8 +80,12 @@ const SEED_UMA_VEZ = {
 // Ajustes percentuais nas metas JÁ GRAVADAS — aplicados UMA vez (mesma marca em incentivos_seeds),
 // depois dos seeds. fator 0.9 = −10%.
 const AJUSTES_UMA_VEZ = [
-  // 30/11/2026: Liga CMD · Volume de RGB −10% em nov/26, todos os setores (pedido do Eduardo; só a Liga)
+  // 30/11/2026: Liga CMD · −10% em nov/26, todos os setores (pedido do Eduardo; só a Liga)
   { id: "ajuste|liga|2026-11|vol_rgb|-10%", incentivo: "liga", mes: "2026-11", kpi: "vol_rgb", fator: 0.9 },
+  // ...era na DISTRIBUIÇÃO de RGB, não no volume: desfaz o volume (÷ 0,9 = valor original) e corta a distribuição.
+  // (o par acima + este dá o valor original, tenha o −10% do volume chegado a rodar ou não)
+  { id: "ajuste|liga|2026-11|vol_rgb|desfaz-10%", incentivo: "liga", mes: "2026-11", kpi: "vol_rgb", fator: 1 / 0.9 },
+  { id: "ajuste|liga|2026-11|dist_rgb|-10%", incentivo: "liga", mes: "2026-11", kpi: "dist_rgb", fator: 0.9 },
 ];
 
 const num = (v) => parseFloat(String(v ?? "0").replace(",", ".")) || 0;
