@@ -1,6 +1,10 @@
 # Versionamento — CMD Conde App
 
-Versão atual: **v3.141.2** — Metas de novembro da Liga CMD.
+Versão atual: **v3.141.3** — Liga CMD: meta de Volume de RGB de nov/26 −10%.
+
+## v3.141.3 — Liga CMD: Volume de RGB −10% (nov/26)
+- Meta de **Volume de RGB** da **Liga CMD** em nov/26 reduzida em **10% para todos os setores** (sobre o valor gravado, arredondado em 1 casa). Só a Liga — RV, Metas fora da RV e Bateu, Levou não mudam.
+- Aplicado uma única vez (`AJUSTES_UMA_VEZ`, marca em `incentivos_seeds`); ajustes posteriores na aba não são sobrescritos. Ex.: 101 280 → 252 · 103 543 → 488,7 · operação 1.789 → 1.610,1.
 
 ## v3.141.2 — Liga CMD: metas de nov/26
 - Metas de nov/26 por setor (prints de 13/11): **Cobertura Stella Pure Gold** 101 14 · 103 16 · 104 25 · 105 15 · 106 15 · 107 13 · 108 16 · 109 12 · 110 13 · 111 11 (op. 150); **Distribuição de RGB** 279 · 260 · 321 · 250 · 259 · 281 · 267 · 266 · 294 · 206 (op. 2.683); **Volume de RGB (HL)** 280 · 543 · 169 · 127 · 128 · 131 · 114 · 104 · 91 · 102 (op. 1.789); **Distribuição de Marketplace** = mesma meta de out por setor.

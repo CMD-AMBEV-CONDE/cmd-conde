@@ -77,6 +77,13 @@ const SEED_UMA_VEZ = {
   },
 };
 
+// Ajustes percentuais nas metas JÁ GRAVADAS — aplicados UMA vez (mesma marca em incentivos_seeds),
+// depois dos seeds. fator 0.9 = −10%.
+const AJUSTES_UMA_VEZ = [
+  // 30/11/2026: Liga CMD · Volume de RGB −10% em nov/26, todos os setores (pedido do Eduardo; só a Liga)
+  { id: "ajuste|liga|2026-11|vol_rgb|-10%", incentivo: "liga", mes: "2026-11", kpi: "vol_rgb", fator: 0.9 },
+];
+
 const num = (v) => parseFloat(String(v ?? "0").replace(",", ".")) || 0;
 const normCod = (v) => String(v ?? "").trim().replace(/\.0$/, "").replace(/^0+/, "");
 const LIXO = new Set(["NAN", "NONE", "NULL", "NAT"]);
@@ -112,6 +119,13 @@ async function ensure() {
       }
     }
     await query("INSERT INTO incentivos_seeds (id) VALUES ($1) ON CONFLICT DO NOTHING", [id]);
+  }
+  for (const a of AJUSTES_UMA_VEZ) {
+    const ja = await query("SELECT 1 FROM incentivos_seeds WHERE id = $1", [a.id]);
+    if (ja.rows.length) continue;
+    await query("UPDATE incentivos_metas SET meta = ROUND(meta * $1::numeric, 1) WHERE incentivo = $2 AND mes = $3 AND kpi = $4",
+      [a.fator, a.incentivo, a.mes, a.kpi]);
+    await query("INSERT INTO incentivos_seeds (id) VALUES ($1) ON CONFLICT DO NOTHING", [a.id]);
   }
   _ok = true;
 }
