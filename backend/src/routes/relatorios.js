@@ -338,7 +338,7 @@ router.get("/top-volume", async (req, res) => {
       p.hl += hl; p.skus.add(sku);
     });
     const dia = {}, nomeBase = {};
-    base.forEach((b) => { const c = normCod(b.cod_pdv || b.cod); if (c) { dia[c] = String(b.dia_visita || "").trim().replace(//+$/, ""); nomeBase[c] = limpo(b.nome_fantasia || b.nome); } });
+    base.forEach((b) => { const c = normCod(b.cod_pdv || b.cod); if (c) { dia[c] = String(b.dia_visita || "").trim().replace(/\/+$/, ""); nomeBase[c] = limpo(b.nome_fantasia || b.nome); } });
     const rn = {};
     usuarios.forEach((u) => { if (String(u.ativo) !== "false" && u.cod) rn[String(u.cod).trim()] = String(u.nome || "").trim(); });
     const r2 = (x) => Math.round(x * 100) / 100;
