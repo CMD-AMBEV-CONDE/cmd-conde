@@ -8,6 +8,7 @@ import RelatorioAberto from "./RelatorioAberto"; // cobertura/volume/distribuiç
 import BaseVisita from "./BaseVisita"; // base de PDVs × dia de visita (estudo de rota)
 import AnomaliaVolume from "./AnomaliaVolume"; // PDVs 102/995/997 com venda no mês (gestores)
 import NaoCompradores from "./NaoCompradores"; // não compradores do mês + novos cadastros sem compra
+import TopVolume from "./TopVolume"; // top 20 PDVs por volume de um produto
 import { useAbaUrl } from "../../utils/abaUrl";
 import { useContarAba } from "../../utils/uso";
 
@@ -26,6 +27,7 @@ const ABAS_REL = [
   { id: "relatorio", icon: "📊", label: "Relatório aberto" },
   { id: "base",      icon: "🗺️", label: "Base de PDVs × dia" },
   { id: "naocomp",   icon: "🛒", label: "Não compradores do mês" },
+  { id: "top20",     icon: "🔝", label: "Top 20 por produto" },
   { id: "novos",     icon: "🆕", label: "Novos cadastros" },
   { id: "conversao", icon: "🎯", label: "Conversão Pure Gold" },
   { id: "campanhas", icon: "🏆", label: "Campanhas" },
@@ -91,6 +93,7 @@ export default function Incentivos() {
       {aba === "relatorio" && <RelatorioAberto embutido />}
       {aba === "base" && <BaseVisita embutido />}
       {aba === "naocomp" && <NaoCompradores modo="nao" />}
+      {aba === "top20" && <TopVolume />}
       {aba === "novos" && <NaoCompradores key="novos" modo="novos" />}
       {aba === "conversao" && <ConversaoPG embutido />}
       {aba === "anomalia" && <AnomaliaVolume />}

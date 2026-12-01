@@ -308,4 +308,52 @@ router.get("/novos-cadastros", async (req, res) => {
   }
 });
 
+// GET /api/relatorios/top-volume?q=texto|código&mes=YYYY-MM — "Top 20 por produto" (Outros relatórios).
+// Digita o produto (nome ou código; várias palavras = todas precisam estar no nome) → soma o HL dos
+// SKUs encontrados por PDV no mês e devolve os 20 maiores com RN (setor) e dia de visita (pdv_base).
+router.get("/top-volume", async (req, res) => {
+  try {
+    const q = String(req.query.q || "").trim();
+    const mes = /^\d{4}-\d{2}$/.test(String(req.query.mes || "")) ? String(req.query.mes) : mesBR();
+    if (q.length < 2) return res.status(400).json({ error: "Digite o nome ou o código do produto." });
+    const sem = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+    const [vendas, base, usuarios] = await Promise.all([
+      readSheetMonths("vendas_cliente_produto", "mes_referencia", [mes]).catch(() => []),
+      readSheet("pdv_base").catch(() => []),
+      readSheet("usuarios").catch(() => []),
+    ]);
+    const palavras = sem(q).split(/\s+/).filter(Boolean);
+    const ehCod = /^\d+$/.test(q);
+    const casa = (r) => ehCod ? normCod(r.cod_produto) === normCod(q) : palavras.every((w) => sem(r.nome_produto).includes(w));
+    const linhas = filtrarPorPerfil(vendas.filter((r) => String(r.mes_referencia || "").startsWith(mes) && casa(r))
+      .map((r) => ({ ...r, setor: setorHop(r.setor) })), req.user, "setor");
+    const skus = {};
+    const porPdv = {};
+    linhas.forEach((r) => {
+      const cod = normCod(r.cod_pdv), hl = parseFloat(String(r.volume_hl || "0").replace(",", ".")) || 0;
+      const sku = normCod(r.cod_produto);
+      skus[sku] = skus[sku] || { cod: sku, nome: limpo(r.nome_produto) || sku, hl: 0, pdvs: new Set() };
+      skus[sku].hl += hl; skus[sku].pdvs.add(cod);
+      const p = (porPdv[cod] = porPdv[cod] || { cod_pdv: cod, nome: limpo(r.nome_pdv), setor: r.setor, hl: 0, skus: new Set() });
+      p.hl += hl; p.skus.add(sku);
+    });
+    const dia = {}, nomeBase = {};
+    base.forEach((b) => { const c = normCod(b.cod_pdv || b.cod); if (c) { dia[c] = String(b.dia_visita || "").trim().replace(//+$/, ""); nomeBase[c] = limpo(b.nome_fantasia || b.nome); } });
+    const rn = {};
+    usuarios.forEach((u) => { if (String(u.ativo) !== "false" && u.cod) rn[String(u.cod).trim()] = String(u.nome || "").trim(); });
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const lista = Object.values(porPdv).sort((a, b) => b.hl - a.hl);
+    return res.json({
+      mes, q,
+      skus: Object.values(skus).sort((a, b) => b.hl - a.hl).map((s) => ({ cod: s.cod, nome: s.nome, hl: r2(s.hl), pdvs: s.pdvs.size })),
+      total_hl: r2(lista.reduce((a, p) => a + p.hl, 0)), total_pdvs: lista.length,
+      top: lista.slice(0, 20).map((p, i) => ({ pos: i + 1, cod_pdv: p.cod_pdv, nome: nomeBase[p.cod_pdv] || p.nome, setor: p.setor,
+        rn: rn[p.setor] || "", dia_visita: dia[p.cod_pdv] || "", hl: r2(p.hl), skus: p.skus.size })),
+    });
+  } catch (e) {
+    console.error("relatorios/top-volume:", e);
+    return res.status(500).json({ error: "Erro ao montar o top 20." });
+  }
+});
+
 module.exports = router;
